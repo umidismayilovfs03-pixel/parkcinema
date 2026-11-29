@@ -1,0 +1,22 @@
+{# Flash mesajları (giriş, qeydiyyat, çıxış və s.) — bütün səhifələrdə eyni görünüş #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-stack" role="status">
+  {% for category, text in messages %}
+  <div class="flash flash-{{ category }}">
+    <span>{{ text }}</span>
+    <button type="button" aria-label="×" onclick="this.parentElement.remove()">×</button>
+  </div>
+  {% endfor %}
+</div>
+<style>
+.flash-stack { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 10px; width: min(92vw, 440px); font-family: Arial, sans-serif; }
+.flash { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; background: #1b1b1b; color: #fff; border-left: 4px solid #39d98a; box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 15px; animation: flash-in .25s ease; }
+.flash-danger { border-left-color: #ff5252; }
+.flash-warning, .flash-info { border-left-color: #f5c451; }
+.flash button { background: none; border: 0; color: #aaa; font-size: 20px; line-height: 1; cursor: pointer; }
+@keyframes flash-in { from { opacity: 0; transform: translateY(-8px); } }
+</style>
+<script>setTimeout(() => document.querySelector('.flash-stack')?.remove(), 6000);</script>
+{% endif %}
+{% endwith %}

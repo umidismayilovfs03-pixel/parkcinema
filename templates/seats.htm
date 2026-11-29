@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ t.seats_title }} | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* OTURACAQ SEÇİMİ */
+.show-info {
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+.show-info b {
+  color: white;
+}
+.hall-wrap {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 30px;
+  align-items: start;
+}
+.hall {
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 12px;
+  padding: 25px;
+  overflow-x: auto;
+}
+.screen {
+  height: 8px;
+  margin: 0 auto 8px;
+  width: 80%;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 8px 25px #e51b3599;
+}
+.screen-text {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 6px;
+  margin-bottom: 30px;
+}
+.seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  min-width: 480px;
+}
+.row-name {
+  width: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.seat {
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 6px 6px 3px 3px;
+  background: #3a3a44;
+  color: #ccc;
+  font-size: 10px;
+  cursor: pointer;
+  transition: .15s;
+}
+.seat:hover {
+  background: #5a5a66;
+}
+.seat.vip {
+  background: #6b4b16;
+  color: #f5c451;
+}
+.seat.selected {
+  background: var(--red);
+  color: white;
+  transform: scale(1.1);
+}
+.seat:disabled {
+  background: #1f1f25;
+  color: #444;
+  cursor: not-allowed;
+  transform: none;
+}
+.gap {
+  width: 14px;
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend .seat {
+  width: 18px;
+  height: 16px;
+  cursor: default;
+}
+
+.summary h2 {
+  margin-bottom: 15px;
+}
+#chosenList {
+  min-height: 24px;
+  margin-bottom: 15px;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22px;
+  font-weight: bold;
+  border-top: 1px solid #393942;
+  padding-top: 15px;
+  margin-bottom: 20px;
+}
+.summary .btn {
+  width: 100%;
+  text-align: center;
+}
+.summary .btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+.note {
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .hall-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body data-db-content>
+{% include '_header.html' %}
+
+<main class="page">
+  <a class="red" href="{{ url_for('film', film_id=film_id, cinema=show.cinema, date=show.date) }}" data-i18n="seats_back">{{ t.seats_back }}</a>
+
+  <h1 data-i18n="seats_title" style="margin-top: 15px">{{ t.seats_title }}</h1>
+  <p class="show-info">
+    <b>{{ loc(film, 'title') }}</b> ·
+    {{ show.cinema }} · {{ show.date[8:10] }}.{{ show.date[5:7] }}.{{ show.date[0:4] }} · <b>{{ show.time }}</b>
+  </p>
+
+  <div class="hall-wrap">
+    <!-- ZAL -->
+    <div class="hall">
+      <div class="screen"></div>
+      <div class="screen-text" data-i18n="seats_screen">{{ t.seats_screen }}</div>
+
+      {% for row in rows %}
+      <div class="seat-row">
+        <span class="row-name">{{ row }}</span>
+        {% for n in range(1, per_row + 1) %}
+          {% set seat = row ~ n %}
+          <button type="button"
+                  class="seat {{ 'vip' if row == vip_row }}"
+                  data-seat="{{ seat }}"
+                  data-price="{{ price_vip if row == vip_row else price_standard }}"
+                  onclick="toggleSeat(this)"
+                  {{ 'disabled' if seat in taken }}>{{ n }}</button>
+          {% if n == per_row // 2 %}<span class="gap"></span>{% endif %}
+        {% endfor %}
+        <span class="row-name">{{ row }}</span>
+      </div>
+      {% endfor %}
+
+      <div class="legend">
+        <span><button class="seat" tabindex="-1"></button><span data-i18n="seats_free">{{ t.seats_free }}</span></span>
+        <span><button class="seat vip" tabindex="-1"></button><span data-i18n="seats_vip">{{ t.seats_vip }}</span></span>
+        <span><button class="seat selected" tabindex="-1"></button><span data-i18n="seats_selected">{{ t.seats_selected }}</span></span>
+        <span><button class="seat" disabled tabindex="-1"></button><span data-i18n="seats_taken">{{ t.seats_taken }}</span></span>
+      </div>
+    </div>
+
+    <!-- SİFARİŞ -->
+    <form class="summary list-card" method="post" action="{{ url_for('order') }}" style="margin-top: 0">
+      <h2 data-i18n="seats_your">{{ t.seats_your }}</h2>
+      <p id="chosenList" data-i18n="seats_none">{{ t.seats_none }}</p>
+
+      <div class="total">
+        <span data-i18n="seats_total">{{ t.seats_total }}</span>
+        <span><span id="totalPrice">0</span> AZN</span>
+      </div>
+
+      <input type="hidden" name="film_id" value="{{ film_id }}">
+      <input type="hidden" name="cinema" value="{{ show.cinema }}">
+      <input type="hidden" name="date" value="{{ show.date }}">
+      <input type="hidden" name="time" value="{{ show.time }}">
+      <input type="hidden" name="seats" id="seatsInput">
+
+      {% if user %}
+      <button class="btn" type="submit" id="buyBtn" disabled data-i18n="seats_buy">{{ t.seats_buy }}</button>
+      {% else %}
+      <a class="btn" href="{{ url_for('sign') }}" data-i18n="seats_login">{{ t.seats_login }}</a>
+      {% endif %}
+
+      <p class="note" data-i18n="seats_price_note">{{ t.seats_price_note }}</p>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+<script>
+// OTURACAĞA KLİK: seç / seçimi ləğv et
+function toggleSeat(seat) {
+  seat.classList.toggle("selected");
+  updateSummary();
+}
+
+// Seçilmiş yerləri və ümumi qiyməti göstər
+function updateSummary() {
+  // [data-seat] — legenddəki nümunə düymələri saymamaq üçün
+  const chosen = [...document.querySelectorAll(".hall .seat[data-seat].selected")];
+  const list = document.getElementById("chosenList");
+  const names = chosen.map(s => s.dataset.seat);
+  const total = chosen.reduce((sum, s) => sum + Number(s.dataset.price), 0);
+
+  if (names.length) {
+    list.removeAttribute("data-i18n");
+    list.textContent = names.join(", ");
+  } else {
+    list.dataset.i18n = "seats_none";
+    list.textContent = currentStrings.seats_none || "Hələ yer seçilməyib";
+  }
+
+  document.getElementById("totalPrice").textContent = total;
+  document.getElementById("seatsInput").value = names.join(",");
+
+  const buyBtn = document.getElementById("buyBtn");
+  if (buyBtn) buyBtn.disabled = names.length === 0;
+}
+</script>
+</body>
+</html>

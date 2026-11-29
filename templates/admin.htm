@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin paneli | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* ADMİN PANELİ */
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+.admin-tabs a {
+  padding: 10px 18px;
+  background: #24242b;
+  border: 1px solid #383840;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.admin-tabs a.active {
+  background: var(--red);
+  border-color: var(--red);
+}
+.admin-tabs small {
+  background: #0c0c10;
+  border-radius: 10px;
+  padding: 1px 8px;
+  margin-left: 6px;
+}
+
+/* Statistika kartları */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 10px;
+  padding: 20px;
+}
+.stat small {
+  color: var(--muted);
+}
+.stat b {
+  display: block;
+  font-size: 34px;
+  color: var(--red);
+}
+
+/* Film üzrə satış zolaqları */
+.bar-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 120px;
+  gap: 15px;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.bar {
+  height: 14px;
+  background: #24242b;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  background: var(--red);
+  border-radius: 7px;
+}
+
+/* Cədvəllər */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 10px;
+}
+table.admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+table.admin th,
+table.admin td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid #292930;
+  vertical-align: top;
+}
+table.admin th {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+table.admin tr:last-child td {
+  border-bottom: none;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: #24242b;
+}
+.badge.on {
+  background: var(--red);
+}
+.small-btn {
+  padding: 6px 12px;
+  border: 1px solid #45454e;
+  background: transparent;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.small-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.small-btn.danger:hover {
+  background: var(--red);
+  color: white;
+}
+.msg-text {
+  max-width: 420px;
+  white-space: pre-wrap;
+  color: #d0d0d8;
+}
+.tab-sep {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 10px;
+}
+.content-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+a.small-btn {
+  display: inline-block;
+}
+.empty-row {
+  color: var(--muted);
+  text-align: center !important;
+  padding: 30px !important;
+}
+</style>
+</head>
+<body data-db-content>
+{% include '_header.html' %}
+
+<main class="page">
+  <p class="red">PARK CINEMA • ADMİN</p>
+  <h1>Admin paneli</h1>
+  <p>Saytın idarə edilməsi: satışlar, sifarişlər, istifadəçilər və mesajlar.</p>
+
+  <!-- TABLAR -->
+  <div class="admin-tabs">
+    <a href="{{ url_for('admin', tab='stats') }}" class="{{ 'active' if tab == 'stats' }}">📊 Statistika</a>
+    <a href="{{ url_for('admin', tab='orders') }}" class="{{ 'active' if tab == 'orders' }}">🎟 Sifarişlər <small>{{ orders_count }}</small></a>
+    <a href="{{ url_for('admin', tab='users') }}" class="{{ 'active' if tab == 'users' }}">👤 İstifadəçilər <small>{{ users_count }}</small></a>
+    <a href="{{ url_for('admin', tab='messages') }}" class="{{ 'active' if tab == 'messages' }}">✉️ Mesajlar <small>{{ messages_count }}</small></a>
+    <span class="tab-sep">Məzmun:</span>
+    {% for key, c in content.items() %}
+    <a href="{{ url_for('admin', tab=key) }}" class="{{ 'active' if tab == key }}">{{ c.icon }} {{ c.title }}</a>
+    {% endfor %}
+  </div>
+
+  {% if tab == 'stats' %}
+  <!-- ========== STATİSTİKA ========== -->
+  <div class="stats">
+    <div class="stat"><small>Ümumi gəlir</small><b>{{ revenue|int }} AZN</b></div>
+    <div class="stat"><small>Sifarişlər</small><b>{{ orders_count }}</b></div>
+    <div class="stat"><small>İstifadəçilər</small><b>{{ users_count }}</b></div>
+    <div class="stat"><small>Mesajlar</small><b>{{ messages_count }}</b></div>
+  </div>
+
+  <div class="list-card">
+    <h2>Filmlər üzrə satış</h2>
+    {% set max_revenue = (by_film | map(attribute='revenue') | max) if by_film else 0 %}
+    {% for row in by_film %}
+    <div class="bar-row">
+      <span>{{ loc(films[row.film_id], 'title') if row.film_id in films else '(silinmiş film)' }}</span>
+      <div class="bar"><div style="width: {{ (row.revenue / max_revenue * 100) if max_revenue else 0 }}%"></div></div>
+      <span>{{ row.revenue|int }} AZN · {{ row.all_seats.split(',')|length }} yer</span>
+    </div>
+    {% else %}
+    <p>Hələ satış yoxdur.</p>
+    {% endfor %}
+  </div>
+
+  {% elif tab == 'orders' %}
+  <!-- ========== SİFARİŞLƏR ========== -->
+  <div class="table-wrap">
+    <table class="admin">
+      <tr><th>#</th><th>Alıcı</th><th>Film</th><th>Seans</th><th>Yerlər</th><th>Qiymət</th><th></th></tr>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o.id }}</td>
+        <td>{{ o.full_name or '—' }}<br><small style="color: var(--muted)">{{ o.phone or '' }}</small></td>
+        <td>{{ loc(films[o.film_id], 'title') if o.film_id in films else '(silinmiş film)' }}</td>
+        <td>{{ o.cinema }}<br>{{ o.show_date[8:10] }}.{{ o.show_date[5:7] }}.{{ o.show_date[0:4] }} · {{ o.show_time }}</td>
+        <td>{{ o.seats.replace(',', ', ') }}</td>
+        <td><b>{{ o.total_price|int }} AZN</b></td>
+        <td>
+          <form method="post" action="{{ url_for('admin_delete_order', order_id=o.id) }}"
+                onsubmit="return confirm('Sifariş #{{ o.id }} ləğv edilsin? Yerlər yenidən boş olacaq.')">
+            <button class="small-btn danger" type="submit">Ləğv et</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-row">Hələ sifariş yoxdur.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  {% elif tab == 'users' %}
+  <!-- ========== İSTİFADƏÇİLƏR ========== -->
+  <div class="table-wrap">
+    <table class="admin">
+      <tr><th>#</th><th>Ad</th><th>Telefon</th><th>E-mail</th><th>Qeydiyyat</th><th>Bilet</th><th>Rol</th><th></th></tr>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.full_name or u.username }}</td>
+        <td>{{ u.phone or '—' }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.created_at[:10] }}</td>
+        <td>{{ u.orders_count }}</td>
+        <td><span class="badge {{ 'on' if u.is_admin }}">{{ 'Admin' if u.is_admin else 'İstifadəçi' }}</span></td>
+        <td>
+          {% if u.id != session['user_id'] %}
+          <form method="post" action="{{ url_for('admin_toggle_admin', user_id=u.id) }}">
+            <button class="small-btn" type="submit">{{ 'Adminlikdən çıxar' if u.is_admin else 'Admin et' }}</button>
+          </form>
+          {% else %}
+          <small style="color: var(--muted)">Sən</small>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  {% elif tab == 'messages' %}
+  <!-- ========== MESAJLAR ========== -->
+  <div class="table-wrap">
+    <table class="admin">
+      <tr><th>#</th><th>Kimdən</th><th>Mesaj</th><th>Tarix</th><th></th></tr>
+      {% for m in messages %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.name }}<br><a class="red" href="mailto:{{ m.email }}">{{ m.email }}</a></td>
+        <td class="msg-text">{{ m.message }}</td>
+        <td>{{ m.created_at[:16] }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_delete_message', message_id=m.id) }}"
+                onsubmit="return confirm('Mesaj silinsin?')">
+            <button class="small-btn danger" type="submit">Sil</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-row">Hələ mesaj yoxdur.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% elif tab in content %}
+  <!-- ========== MƏZMUN: FİLMLƏR / KİNOTEATRLAR / AKSİYALAR / FAQ ========== -->
+  {% set c = content[tab] %}
+  <div class="content-head">
+    <p>{{ c.title }} saytda aşağıdakı sıra ilə göstərilir. Dəyişmək üçün "Redaktə et"-ə bas.</p>
+    <a class="btn" href="{{ url_for('admin_content_edit', kind=tab) }}">+ Yeni {{ c.singular|lower }}</a>
+  </div>
+  <div class="table-wrap">
+    <table class="admin">
+      <tr><th>Sıra</th><th>{{ c.singular }}</th><th>Əlavə</th><th></th></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.sort_order }}</td>
+        <td>
+          <b>{{ r[c.list_field ~ '_az'] if (c.list_field ~ '_az') in r.keys() else r[c.list_field] }}</b>
+        </td>
+        <td>
+          {% if tab == 'films' %}
+            {% for key, text in c.fields[3].options if key == r.status %}<span class="badge {{ 'on' if r.status == 'now' }}">{{ text.split(' — ')[0] }}</span>{% endfor %}
+          {% elif tab == 'cinemas' %}
+            {{ r.address_az }}{% if r.sells_tickets == 'yes' %} · <span class="badge on">bilet satılır</span>{% endif %}
+          {% elif tab == 'promotions' %}
+            {% if r.image %}<img src="{{ url_for('static', filename=r.image) }}" alt="" style="height: 30px; border-radius: 4px">{% else %}{{ r.icon }}{% endif %}
+          {% elif tab == 'faqs' %}
+            <span style="color: var(--muted)">{{ r.answer_az[:80] }}{{ '…' if r.answer_az|length > 80 }}</span>
+          {% endif %}
+        </td>
+        <td style="white-space: nowrap">
+          <a class="small-btn" href="{{ url_for('admin_content_edit', kind=tab, item_id=r.id) }}">✏️ Redaktə et</a>
+          <form method="post" action="{{ url_for('admin_content_delete', kind=tab, item_id=r.id) }}" style="display: inline"
+                onsubmit="return confirm('Silinsin? Bunu geri qaytarmaq olmayacaq.')">
+            <button class="small-btn danger" type="submit">Sil</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty-row">Hələ heç nə yoxdur.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+</html>

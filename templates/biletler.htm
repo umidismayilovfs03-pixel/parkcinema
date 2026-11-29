@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ t.tickets_title }} | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* BİLET KARTLARI */
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+.ticket {
+  display: flex;
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ticket .stripe {
+  width: 90px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+}
+.ticket .body {
+  flex: 1;
+  padding: 16px 18px;
+  border-left: 2px dashed #0c0c10;
+}
+.ticket h3 {
+  margin-bottom: 6px;
+}
+.ticket p {
+  font-size: 14px;
+}
+.ticket .when {
+  color: white;
+  font-weight: bold;
+}
+.ticket .bottom {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #292930;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ticket .price {
+  color: var(--red);
+  font-weight: bold;
+  font-size: 16px;
+}
+.empty {
+  margin-top: 30px;
+}
+.empty .btn {
+  margin-top: 15px;
+}
+</style>
+</head>
+<body data-db-content>
+{% include '_header.html' %}
+
+<main class="page">
+  <h1 data-i18n="tickets_title">{{ t.tickets_title }}</h1>
+  <p data-i18n="tickets_sub">{{ t.tickets_sub }}</p>
+
+  {% if orders %}
+  <div class="tickets">
+    {% for o in orders %}
+    {% set f = films.get(o.film_id) %}
+    <article class="ticket">
+      <div class="stripe poster {{ f.poster if f }}">🎟</div>
+      <div class="body">
+        <h3>{{ loc(f, 'title') if f else '—' }}</h3>
+        <p>{{ o.cinema }}</p>
+        <p class="when">{{ o.show_date[8:10] }}.{{ o.show_date[5:7] }}.{{ o.show_date[0:4] }} · {{ o.show_time }}</p>
+        <p><span data-i18n="tickets_seats">{{ t.tickets_seats }}</span>: {{ o.seats.replace(',', ', ') }}</p>
+        <div class="bottom">
+          <span><span data-i18n="tickets_order">{{ t.tickets_order }}</span> #{{ o.id }}</span>
+          <span class="price">{{ o.total_price|int }} AZN</span>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty list-card">
+    <p data-i18n="tickets_empty">{{ t.tickets_empty }}</p>
+    <a class="btn" href="{{ url_for('index') }}#films" data-i18n="hero_cta">{{ t.hero_cta }}</a>
+  </div>
+  {% endif %}
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+</html>

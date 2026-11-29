@@ -1,0 +1,576 @@
+
+/* ================================
+   PARK CINEMA - ÜMUMİ SƏHİFƏLƏR
+================================ */
+
+:root {
+    --pc-red: #e50914;
+    --pc-red-hover: #ff2530;
+    --pc-bg: #101010;
+    --pc-card: #1b1b1b;
+    --pc-text: #ffffff;
+    --pc-muted: #b8b8b8;
+    --pc-border: #333333;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--pc-bg);
+    color: var(--pc-text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* HEADER */
+
+header,
+.site-header,
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(12, 12, 12, 0.97);
+    border-bottom: 1px solid #292929;
+    backdrop-filter: blur(12px);
+}
+
+header nav,
+.site-header nav,
+.navbar nav {
+    min-height: 76px;
+    max-width: 1250px;
+    margin: auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.logo {
+    color: var(--pc-red);
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+
+header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 6%;
+  background: #101014;
+  border-bottom: 1px solid #292930;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.logo span,
+.red {
+  color: var(--red);
+}
+
+nav {
+  display: flex;
+  gap: 25px;
+}
+
+nav a {
+  color: #c7c7ce;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: white;
+}
+
+.login {
+  padding: 9px 15px;
+  border: 1px solid #45454e;
+  border-radius: 7px;
+}
+
+.menu {
+  display: none;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 24px;
+}
+
+.menu-toggle {
+    display: none;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 28px;
+}
+
+/* SƏHİFƏ BAŞLIĞI */
+
+.page-hero {
+    padding: 65px 20px 40px;
+    text-align: center;
+    background:
+        radial-gradient(ellipse at top, #401013 0%, transparent 65%),
+        #101010;
+}
+
+.page-hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 900;
+}
+
+.page-hero p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--pc-muted);
+    line-height: 1.7;
+}
+
+.page-container {
+    width: min(1180px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 35px 0 75px;
+}
+
+.section-title {
+    margin: 0 0 25px;
+    font-size: 27px;
+}
+
+/* KİNOTEATRLAR */
+
+.cinema-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.cinema-card {
+    overflow: hidden;
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: 14px;
+    transition: transform 0.25s, border-color 0.25s;
+}
+
+.cinema-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--pc-red);
+}
+
+.cinema-card img {
+    width: 100%;
+    height: 210px;
+    display: block;
+    object-fit: cover;
+    background: #292929;
+}
+
+.cinema-card-content {
+    padding: 22px;
+}
+
+.cinema-card h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+}
+
+.cinema-card p {
+    color: var(--pc-muted);
+    line-height: 1.65;
+    margin: 9px 0;
+}
+
+.cinema-card .cinema-hours {
+    color: white;
+    font-weight: bold;
+}
+
+.cinema-card a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--pc-red);
+    font-weight: bold;
+}
+
+/* FAQ */
+
+.faq-list {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.faq-item,
+.faq-list details {
+    margin-bottom: 14px;
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.faq-question,
+.faq-list summary {
+    width: 100%;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: transparent;
+    color: white;
+    border: 0;
+    text-align: left;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-question::after,
+.faq-list summary::after {
+    content: "+";
+    color: var(--pc-red);
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.faq-item.open .faq-question::after,
+.faq-list details[open] summary::after {
+    content: "−";
+}
+
+.faq-answer,
+.faq-list details > p {
+    padding: 0 22px 22px;
+    margin: 0;
+    color: var(--pc-muted);
+    line-height: 1.8;
+}
+
+/* ƏLAQƏ */
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.contact-info,
+.contact-form,
+.login-card {
+    padding: 28px;
+    background: var(--pc-card);
+    border: 1px solid var(--pc-border);
+    border-radius: 14px;
+}
+
+.contact-info h2,
+.contact-form h2 {
+    margin-top: 0;
+}
+
+.contact-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--pc-border);
+}
+
+.contact-item:last-child {
+    border-bottom: 0;
+}
+
+.contact-item h3 {
+    margin: 0 0 8px;
+}
+
+.contact-item p {
+    color: var(--pc-muted);
+    line-height: 1.65;
+    margin: 6px 0;
+}
+
+.contact-item a {
+    color: white;
+}
+
+.contact-item a:hover {
+    color: var(--pc-red);
+}
+
+/* FORM ELEMENTLƏRİ */
+
+.contact-form label,
+.login-card label {
+    display: block;
+    margin: 16px 0 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.contact-form input,
+.contact-form textarea,
+.contact-form select,
+.login-card input {
+    width: 100%;
+    padding: 14px 15px;
+    background: #111;
+    color: white;
+    border: 1px solid #414141;
+    border-radius: 8px;
+    outline: none;
+}
+
+.contact-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.contact-form select:focus,
+.login-card input:focus {
+    border-color: var(--pc-red);
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.12);
+}
+
+/* DÜYMƏLƏR */
+
+.pc-button,
+.contact-form button,
+.login-card button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 12px 22px;
+    background: var(--pc-red);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.pc-button:hover,
+.contact-form button:hover,
+.login-card button:hover {
+    background: var(--pc-red-hover);
+    transform: translateY(-2px);
+}
+
+.contact-form button,
+.login-card button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* GİRİŞ SƏHİFƏSİ */
+
+.login-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 55px 20px;
+    background:
+        radial-gradient(ellipse at center top, #421014 0%, transparent 60%),
+        var(--pc-bg);
+}
+
+.login-card {
+    width: min(440px, 100%);
+    padding: 35px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.login-card h1 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 30px;
+}
+
+.login-card .login-description {
+    margin-bottom: 25px;
+    color: var(--pc-muted);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.login-card .login-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.login-card .login-links a {
+    color: var(--pc-muted);
+}
+
+.login-card .login-links a:hover {
+    color: var(--pc-red);
+}
+
+.form-message {
+    display: none;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.form-message.show {
+    display: block;
+}
+
+.form-message.success {
+    background: #12351f;
+    color: #9df0b4;
+}
+
+.form-message.error {
+    background: #401519;
+    color: #ffb8bd;
+}
+
+/* FOOTER */
+
+footer,
+.site-footer {
+    padding: 35px 20px;
+    background: #080808;
+    border-top: 1px solid #292929;
+    text-align: center;
+    color: var(--pc-muted);
+}
+
+footer a,
+.site-footer a {
+    margin: 0 9px;
+}
+
+footer a:hover,
+.site-footer a:hover {
+    color: var(--pc-red);
+}
+
+/* MOBİL UYĞUNLUQ */
+
+@media (max-width: 900px) {
+    .cinema-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    nav ul,
+    .nav-links {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 650px) {
+    header nav,
+    .site-header nav,
+    .navbar nav {
+        flex-wrap: wrap;
+        padding: 15px 18px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    nav ul,
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: 12px;
+    }
+
+    nav ul.show,
+    .nav-links.show {
+        display: flex;
+    }
+
+    nav ul a,
+    .nav-links a {
+        display: block;
+        padding: 13px 5px;
+        border-top: 1px solid #292929;
+    }
+
+    .page-hero {
+        padding: 45px 18px 30px;
+    }
+
+    .page-container {
+        width: calc(100% - 28px);
+        padding: 25px 0 50px;
+    }
+
+    .cinema-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cinema-card img {
+        height: 220px;
+    }
+
+    .contact-info,
+    .contact-form,
+    .login-card {
+        padding: 22px;
+    }
+
+    .login-card .login-links {
+        flex-direction: column;
+    }
+}

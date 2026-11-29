@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.faq_title }} | Park Cinema</title>
+    <style>
+        .lang-switcher { position: relative; font-family: inherit; }
+        .lang-current { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px; }
+        .lang-current img, .lang-menu img { width: 28px; height: 28px; border-radius: 50%; display: block; }
+        .chevron { transition: transform 0.2s ease; }
+        .lang-switcher.open .chevron { transform: rotate(180deg); }
+        .lang-menu { position: absolute; top: calc(100% + 10px); right: 0; min-width: 145px; margin: 0; padding: 8px; list-style: none; background: #dcdcdc; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.18s ease; z-index: 200; }
+        .lang-switcher.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-menu a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; color: #111; text-decoration: none; font-size: 15px; font-weight: 600; }
+        .lang-menu a:hover { background: rgba(0,0,0,0.08); }
+    </style>
+    <style>
+        * {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* HEADER */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(12, 12, 12, .97);
+    border-bottom: 1px solid #292929;
+}
+
+.site-header nav {
+    max-width: 1250px;
+    min-height: 75px;
+    margin: auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.logo {
+    color: #e50914;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.nav-links a {
+    color: #ddd;
+    font-size: 15px;
+    transition: color .2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #e50914;
+}
+
+.menu-toggle {
+    display: none;
+    color: white;
+    background: transparent;
+    border: 0;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+/* FAQ BACKGROUND */
+
+.faq-page {
+    min-height: 75vh;
+    padding: 60px 20px 85px;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(150, 0, 15, .20),
+            transparent 55%
+        ),
+        #101010;
+}
+
+/* PAGE TITLE */
+
+.faq-heading {
+    max-width: 850px;
+    margin: 0 auto 35px;
+    text-align: center;
+}
+
+.faq-heading h1 {
+    margin: 0 0 15px;
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.faq-heading p {
+    max-width: 650px;
+    margin: auto;
+    color: #aaa;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* SEARCH */
+
+.faq-search {
+    display: block;
+    width: min(600px, 100%);
+    margin: 28px auto 35px;
+    padding: 16px 20px;
+    background: #1b1b1b;
+    color: #fff;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.faq-search::placeholder {
+    color: #858585;
+}
+
+.faq-search:focus {
+    border-color: #e50914;
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, .12);
+}
+
+/* FAQ QUESTIONS */
+
+.faq-list {
+    width: min(850px, 100%);
+    margin: 0 auto;
+}
+
+.faq-item {
+    margin-bottom: 14px;
+    overflow: hidden;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 11px;
+    transition: border-color .25s, background .25s;
+}
+
+.faq-item:hover {
+    border-color: #5a2528;
+}
+
+.faq-item.open {
+    background: #1d1b1b;
+    border-color: #e50914;
+}
+
+.faq-question {
+    width: 100%;
+    min-height: 70px;
+    padding: 20px 23px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: transparent;
+    color: #fff;
+    border: 0;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.faq-question:focus-visible {
+    outline: 2px solid #e50914;
+    outline-offset: -4px;
+}
+
+.faq-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #e50914;
+    font-size: 27px;
+    font-weight: 400;
+    transition: transform .2s;
+}
+
+.faq-item.open .faq-icon {
+    transform: rotate(180deg);
+}
+
+/* ANSWERS */
+
+.faq-answer {
+    display: none;
+    padding: 0 23px 24px;
+    color: #bdbdbd;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.faq-item.open .faq-answer {
+    display: block;
+    animation: faqAppear .25s ease;
+}
+
+.faq-answer a {
+    color: #ff424a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.faq-answer a:hover {
+    color: #fff;
+}
+
+@keyframes faqAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* NO SEARCH RESULTS */
+
+.faq-empty {
+    display: none;
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 25px;
+    color: #aaa;
+    text-align: center;
+    background: #1a1a1a;
+    border-radius: 10px;
+}
+
+/* FOOTER */
+
+.site-footer {
+    padding: 35px 20px;
+    background: #080808;
+    border-top: 1px solid #292929;
+    color: #999;
+    text-align: center;
+}
+
+.site-footer p {
+    line-height: 1.8;
+}
+
+.site-footer a {
+    margin: 0 10px;
+    transition: color .2s;
+}
+
+.site-footer a:hover {
+    color: #e50914;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+    .site-header nav {
+        min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 6%;
+  background: #101014;
+  border-bottom: 1px solid #292930;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .nav-links a {
+        font-size: 14px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+    .site-header nav {
+        flex-wrap: wrap;
+        min-height: 65px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-links li a {
+        display: block;
+        padding: 14px 4px;
+        border-top: 1px solid #292929;
+    }
+
+    .faq-page {
+        padding: 42px 14px 55px;
+    }
+
+    .faq-heading {
+        margin-bottom: 28px;
+    }
+
+    .faq-heading p {
+        font-size: 14px;
+    }
+
+    .faq-search {
+        margin: 22px auto 25px;
+    }
+
+    .faq-question {
+        min-height: 64px;
+        padding: 17px;
+        font-size: 14px;
+        gap: 12px;
+    }
+
+    .faq-answer {
+        padding: 0 17px 20px;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .site-footer a {
+        display: inline-block;
+        margin: 5px 8px;
+    }
+}
+    </style>
+</head>
+<body data-db-content>
+
+<header class="site-header">
+    <nav>
+        <a class="logo" href="{{ url_for('index') }}">PARK CINEMA</a>
+
+        <button class="menu-toggle" id="menu-toggle"
+                aria-label="Menyunu aç" aria-expanded="false">
+            ☰
+        </button>
+
+        <ul class="nav-links" id="nav-links">
+            <li><a href="{{ url_for('index') }}" data-i18n="nav_home">{{ t.nav_home }}</a></li>
+            <li><a href="{{ url_for('cinemas') }}" data-i18n="nav_cinemas">{{ t.nav_cinemas }}</a></li>
+            <li><a href="{{ url_for('promotions') }}" data-i18n="nav_promotions">{{ t.nav_promotions }}</a></li>
+            <li><a class="active" href="{{ url_for('faq') }}" data-i18n="nav_faq">{{ t.nav_faq }}</a></li>
+            <li><a href="{{ url_for('contact') }}" data-i18n="nav_contact">{{ t.nav_contact }}</a></li>
+            <li><a href="{{ url_for('guide') }}" data-i18n="nav_guide">{{ t.nav_guide }}</a></li>
+            {% if user %}
+            <li><a href="{{ url_for('my_tickets') }}" data-i18n="nav_tickets">{{ t.nav_tickets }}</a></li>
+            {% if is_admin %}
+            <li><a style="color: #e51b35" href="{{ url_for('admin') }}" data-i18n="nav_admin">{{ t.nav_admin }}</a></li>
+            {% endif %}
+            {% endif %}
+            {% if user %}
+            <li><a href="{{ url_for('logout') }}">{{ user }} · <span data-i18n="nav_logout">{{ t.nav_logout }}</span></a></li>
+            {% else %}
+            <li><a href="{{ url_for('sign') }}" data-i18n="nav_login_short">{{ t.nav_login_short }}</a></li>
+            {% endif %}
+        </ul>
+
+        <div class="lang-switcher" id="langSwitcher">
+          <button class="lang-current" type="button" aria-haspopup="true" aria-expanded="false">
+            <img id="currentFlag" src="{{ lang_flag }}" alt="{{ lang_label }}">
+            <span id="currentLabel">{{ lang_label }}</span>
+            <svg class="chevron" viewBox="0 0 12 8" width="12" height="8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="lang-menu">
+            <li><a href="{{ url_for('set_language', lang='az') }}" data-lang="az"><img src="{{ flag_urls['az'] }}" alt="AZE"><span>AZE</span></a></li>
+            <li><a href="{{ url_for('set_language', lang='en') }}" data-lang="en"><img src="{{ flag_urls['en'] }}" alt="EN"><span>EN</span></a></li>
+            <li><a href="{{ url_for('set_language', lang='ru') }}" data-lang="ru"><img src="{{ flag_urls['ru'] }}" alt="RU"><span>RU</span></a></li>
+          </ul>
+        </div>
+    </nav>
+</header>
+
+<main class="faq-page">
+    <section class="faq-heading">
+        <h1 data-i18n="faq_title">{{ t.faq_title }}</h1>
+        <p data-i18n="faq_sub">{{ t.faq_sub }}</p>
+    </section>
+
+    <input
+        class="faq-search"
+        id="faq-search"
+        type="search"
+        placeholder="{{ t.faq_search_ph }}"
+        data-i18n-placeholder="faq_search_ph"
+        aria-label="Search FAQ"
+    >
+
+    <section class="faq-list" id="faq-list">
+
+{% for q in faqs %}
+        <!-- Suallar bazadan gəlir (admin panelindən idarə olunur) -->
+        <article class="faq-item">
+            <button class="faq-question" aria-expanded="false">
+                <span>{{ loc(q, 'question') }}</span>
+                <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">{{ loc(q, 'answer') }}</div>
+        </article>
+        {% endfor %}
+
+    </section>
+
+    <p class="faq-empty" id="faq-empty" data-i18n="faq_empty">
+        {{ t.faq_empty }}
+    </p>
+</main>
+
+<footer class="site-footer">
+    <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+    <p>
+        <a href="{{ url_for('cinemas') }}" data-i18n="nav_cinemas">{{ t.nav_cinemas }}</a>
+        <a href="{{ url_for('faq') }}" data-i18n="nav_faq">{{ t.nav_faq }}</a>
+        <a href="{{ url_for('contact') }}" data-i18n="nav_contact">{{ t.nav_contact }}</a>
+    </p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+
+<script>
+    // MOBİL MENYU
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    menuToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("show");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    // FAQ suallarını açıb-bağlama
+    const faqItems = [...document.querySelectorAll(".faq-item")];
+
+    faqItems.forEach(item => {
+        const button = item.querySelector(".faq-question");
+        const icon = item.querySelector(".faq-icon");
+
+        button.addEventListener("click", () => {
+            const shouldOpen = !item.classList.contains("open");
+
+            faqItems.forEach(other => {
+                other.classList.remove("open");
+                other.querySelector(".faq-question")
+                    .setAttribute("aria-expanded", "false");
+                other.querySelector(".faq-icon").textContent = "+";
+            });
+
+            if (shouldOpen) {
+                item.classList.add("open");
+                button.setAttribute("aria-expanded", "true");
+                icon.textContent = "−";
+            }
+        });
+    });
+
+    // Suallar arasında axtarış
+    const searchInput = document.getElementById("faq-search");
+    const emptyMessage = document.getElementById("faq-empty");
+
+    searchInput.addEventListener("input", () => {
+        const query = searchInput.value
+            .toLocaleLowerCase("az")
+            .trim();
+
+        let visibleCount = 0;
+
+        faqItems.forEach(item => {
+            const matches = item.textContent
+                .toLocaleLowerCase("az")
+                .includes(query);
+
+            item.hidden = !matches;
+
+            if (!matches) {
+                item.classList.remove("open");
+                item.querySelector(".faq-question")
+                    .setAttribute("aria-expanded", "false");
+                item.querySelector(".faq-icon").textContent = "+";
+            } else {
+                visibleCount++;
+            }
+        });
+
+        emptyMessage.style.display =
+            visibleCount === 0 ? "block" : "none";
+    });
+</script>
+
+</body>
+</html>

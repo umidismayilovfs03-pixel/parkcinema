@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ t.promo_title }} | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* AKSİYA KARTLARI */
+.promos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 35px;
+}
+.promo {
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: .2s;
+}
+.promo:hover {
+  transform: translateY(-4px);
+  border-color: var(--red);
+}
+.promo-top {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+}
+.promo-top img {
+  max-height: 110px;
+  max-width: 80%;
+  border-radius: 8px;
+}
+.promo-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.promo-body h2 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+.promo-body p {
+  font-size: 14px;
+  flex: 1;
+}
+.promo-body .btn {
+  margin-top: 15px;
+  text-align: center;
+}
+</style>
+</head>
+<body data-db-content>
+{% include '_header.html' %}
+
+<main class="page">
+  <p class="red" data-i18n="promo_kicker">{{ t.promo_kicker }}</p>
+  <h1 data-i18n="promo_title">{{ t.promo_title }}</h1>
+  <p data-i18n="promo_sub">{{ t.promo_sub }}</p>
+
+  <div class="promos">
+
+{% for p in promotions %}
+    <!-- Aksiyalar bazadan gəlir (admin panelindən idarə olunur) -->
+    <article class="promo">
+      <div class="promo-top {{ p.color }}">
+        {% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="">{% else %}{{ p.icon }}{% endif %}
+      </div>
+      <div class="promo-body">
+        <h2>{{ loc(p, 'title') }}</h2>
+        <p>{{ loc(p, 'text') }}</p>
+        {% if p.link_url %}
+        <a class="btn" href="{{ p.link_url }}" data-i18n="{{ p.button }}">{{ t[p.button] }}</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+
+  </div>
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+</html>

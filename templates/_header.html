@@ -1,0 +1,40 @@
+{# Yeni səhifələr üçün ortaq header (ana səhifənin dizaynı ilə eyni) #}
+<header>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <button class="menu" onclick="toggleMenu()">☰</button>
+  <nav id="nav">
+    <a href="{{ url_for('index') }}" data-i18n="nav_home">{{ t.nav_home }}</a>
+    <a href="{{ url_for('cinemas') }}" data-i18n="nav_cinemas">{{ t.nav_cinemas }}</a>
+    <a href="{{ url_for('promotions') }}" data-i18n="nav_promotions">{{ t.nav_promotions }}</a>
+    <a href="{{ url_for('faq') }}" data-i18n="nav_faq">{{ t.nav_faq }}</a>
+    <a href="{{ url_for('contact') }}" data-i18n="nav_contact">{{ t.nav_contact }}</a>
+    <a href="{{ url_for('guide') }}" data-i18n="nav_guide">{{ t.nav_guide }}</a>
+    {% if user %}
+    <a href="{{ url_for('my_tickets') }}" data-i18n="nav_tickets">{{ t.nav_tickets }}</a>
+    {% if is_admin %}
+    <a style="color: #e51b35" href="{{ url_for('admin') }}" data-i18n="nav_admin">{{ t.nav_admin }}</a>
+    {% endif %}
+    {% endif %}
+  </nav>
+  {% if user %}
+  <a class="login" href="{{ url_for('logout') }}">{{ user }} · <span data-i18n="nav_logout">{{ t.nav_logout }}</span></a>
+  {% else %}
+  <a class="login" href="{{ url_for('sign') }}" data-i18n="nav_login_short">{{ t.nav_login_short }}</a>
+  {% endif %}
+
+  <div class="lang-switcher" id="langSwitcher">
+    <button class="lang-current" type="button" aria-haspopup="true" aria-expanded="false">
+      <img id="currentFlag" src="{{ lang_flag }}" alt="{{ lang_label }}">
+      <span id="currentLabel">{{ lang_label }}</span>
+      <svg class="chevron" viewBox="0 0 12 8" width="12" height="8">
+        <path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <ul class="lang-menu">
+      <li><a href="{{ url_for('set_language', lang='az') }}" data-lang="az"><img src="{{ flag_urls['az'] }}" alt="AZE"><span>AZE</span></a></li>
+      <li><a href="{{ url_for('set_language', lang='en') }}" data-lang="en"><img src="{{ flag_urls['en'] }}" alt="EN"><span>EN</span></a></li>
+      <li><a href="{{ url_for('set_language', lang='ru') }}" data-lang="ru"><img src="{{ flag_urls['ru'] }}" alt="RU"><span>RU</span></a></li>
+    </ul>
+  </div>
+</header>

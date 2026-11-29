@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Park Cinema | {{ t.nav_home }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body data-db-content>
+<header>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <button class="menu" onclick="toggleMenu()">☰</button>
+  <nav id="nav">
+    <a href="{{ url_for('index') }}" data-i18n="nav_home">{{ t.nav_home }}</a>
+    <a href="{{ url_for('cinemas') }}" data-i18n="nav_cinemas">{{ t.nav_cinemas }}</a>
+    <a href="{{ url_for('promotions') }}" data-i18n="nav_promotions">{{ t.nav_promotions }}</a>
+    <a href="{{ url_for('faq') }}" data-i18n="nav_faq">{{ t.nav_faq }}</a>
+    <a href="{{ url_for('contact') }}" data-i18n="nav_contact">{{ t.nav_contact }}</a>
+    <a href="{{ url_for('guide') }}" data-i18n="nav_guide">{{ t.nav_guide }}</a>
+    {% if user %}
+    <a href="{{ url_for('my_tickets') }}" data-i18n="nav_tickets">{{ t.nav_tickets }}</a>
+    {% if is_admin %}
+    <a style="color: #e51b35" href="{{ url_for('admin') }}" data-i18n="nav_admin">{{ t.nav_admin }}</a>
+    {% endif %}
+    {% endif %}
+  </nav>
+  {% if user %}
+  <a class="login" href="{{ url_for('logout') }}" title="{{ t.nav_logout }}">{{ user }} · <span data-i18n="nav_logout">{{ t.nav_logout }}</span></a>
+  {% else %}
+  <a class="login" href="{{ url_for('sign') }}" data-i18n="nav_login">{{ t.nav_login }}</a>
+  {% endif %}
+
+  <div class="lang-switcher" id="langSwitcher">
+    <button class="lang-current" type="button" aria-haspopup="true" aria-expanded="false">
+      <img id="currentFlag" src="{{ lang_flag }}" alt="{{ lang_label }}">
+      <span id="currentLabel">{{ lang_label }}</span>
+      <svg class="chevron" viewBox="0 0 12 8" width="12" height="8">
+        <path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <ul class="lang-menu">
+      <li>
+        <a href="{{ url_for('set_language', lang='az') }}" data-lang="az">
+          <img src="{{ flag_urls['az'] }}" alt="AZE">
+          <span>AZE</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('set_language', lang='en') }}" data-lang="en">
+          <img src="{{ flag_urls['en'] }}" alt="EN">
+          <span>EN</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('set_language', lang='ru') }}" data-lang="ru">
+          <img src="{{ flag_urls['ru'] }}" alt="RU">
+          <span>RU</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-content">
+    <p class="red" data-i18n="hero_kicker">{{ t.hero_kicker }}</p>
+    <h1><span data-i18n="hero_title_1" style="color:inherit">{{ t.hero_title_1 }}</span><br><span data-i18n="hero_title_2" style="color:inherit">{{ t.hero_title_2 }}</span> <span data-i18n="hero_title_span">{{ t.hero_title_span }}</span></h1>
+    <p data-i18n="hero_sub">{{ t.hero_sub }}</p>
+    <a class="btn" href="#films" data-i18n="hero_cta">{{ t.hero_cta }}</a>
+  </div>
+</section>
+
+<section class="filters">
+  <label><span data-i18n="filter_cinema">{{ t.filter_cinema }}</span>
+    <select id="cinema">
+      <option data-i18n="filter_all_cinemas">{{ t.filter_all_cinemas }}</option>
+      {% for c in cinemas %}
+      <option>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label><span data-i18n="filter_date">{{ t.filter_date }}</span>
+    <input type="date" id="date">
+  </label>
+  <button class="btn" onclick="showSessions()" data-i18n="filter_search">{{ t.filter_search }}</button>
+</section>
+
+<section class="section" id="films">
+  <p class="red" data-i18n="films_kicker">{{ t.films_kicker }}</p>
+  <h2 data-i18n="films_heading">{{ t.films_heading }}</h2>
+  <div class="tabs">
+    <button onclick="filterFilms('all')" data-i18n="tab_all">{{ t.tab_all }}</button>
+    <button onclick="filterFilms('soon')" data-i18n="tab_soon">{{ t.tab_soon }}</button>
+  </div>
+
+  <div class="movies">
+    {% for f in films %}
+    <!-- Filmlər bazadan gəlir (admin panelindən idarə olunur) -->
+    <article class="movie" data-type="{{ 'soon' if f.status == 'soon' else 'all' }}">
+      <div class="poster {{ f.poster }}">
+        {% if f.badge %}<span data-i18n="{{ f.badge }}">{{ t[f.badge] }}</span>{% else %}<span>{{ f.formats }}</span>{% endif %}
+        <h2>{{ f.poster_text }}</h2>
+      </div>
+      <h3>{{ loc(f, 'title') }}</h3>
+      <p>{{ loc(f, 'meta') }}</p>
+      {% if f.status == 'soon' %}
+      <div class="countdown mini" data-countdown="{{ f.premiere }}:00+04:00"></div>
+      <a class="btn" href="{{ url_for('film', film_id=f.id) }}" data-i18n="btn_details">{{ t.btn_details }}</a>
+      {% else %}
+      <a class="btn" href="{{ url_for('film', film_id=f.id) }}" data-i18n="btn_sessions">{{ t.btn_sessions }}</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p id="message"></p>
+</section>
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+  <a href="{{ url_for('card1') }}"><img id="card1" src="{{ url_for('static', filename='media/images.png') }}" alt="Card 1"></a>
+  <a href="{{ url_for('card2') }}"><img id="card2" src="{{ url_for('static', filename='media/cashback.png') }}" alt="Card 2"></a>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+</html>

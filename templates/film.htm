@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ loc(film, 'title') }} | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* FİLM SƏHİFƏSİ */
+.film-top {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.film-top .poster {
+  min-height: 450px;
+}
+.film-top .poster h2 {
+  font-size: 40px;
+}
+.film-info h1 {
+  margin-bottom: 5px;
+}
+.facts {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.facts div {
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+.facts small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.film-info h3 {
+  margin: 25px 0 8px;
+}
+.trailer {
+  margin-top: 10px;
+  aspect-ratio: 16 / 9;
+  max-width: 640px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #15151a;
+  border: 1px dashed #393942;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.trailer iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* GERİ SAYIM */
+.countdown {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.countdown div {
+  min-width: 75px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  padding: 10px;
+}
+.countdown b {
+  display: block;
+  font-size: 30px;
+  color: var(--red);
+}
+.countdown small {
+  color: var(--muted);
+}
+
+/* SEANSLAR */
+.session-form {
+  margin-top: 40px;
+}
+.session-form .row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.session-form label {
+  flex: 1;
+  min-width: 200px;
+  margin: 10px 0;
+}
+.times {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.times .btn {
+  width: auto;
+  min-width: 100px;
+  font-size: 18px;
+}
+
+@media (max-width: 760px) {
+  .film-top {
+    grid-template-columns: 1fr;
+  }
+  .film-top .poster {
+    min-height: 300px;
+  }
+}
+</style>
+</head>
+<body data-db-content>
+{% include '_header.html' %}
+
+<main class="page">
+  <a class="red" href="{{ url_for('index') }}#films" data-i18n="film_back">{{ t.film_back }}</a>
+
+  <div class="film-top" style="margin-top: 20px">
+    <div class="poster {{ film.poster }}">
+      {% if film.badge %}<span data-i18n="{{ film.badge }}">{{ t[film.badge] }}</span>{% else %}<span>{{ film.formats }}</span>{% endif %}
+      <h2>{{ film.poster_text }}</h2>
+    </div>
+
+    <div class="film-info">
+      <h1>{{ loc(film, 'title') }}</h1>
+      <p>{{ loc(film, 'meta') }}</p>
+
+      <div class="facts">
+        {% if film.duration %}<div><small data-i18n="film_duration">{{ t.film_duration }}</small>{{ film.duration }} <span data-i18n="film_minutes">{{ t.film_minutes }}</span></div>{% endif %}
+        <div><small data-i18n="film_formats">{{ t.film_formats }}</small>{{ film.formats }}</div>
+        {% if film.status == 'soon' %}
+        <div><small data-i18n="film_premiere_date">{{ t.film_premiere_date }}</small>{{ film.premiere[8:10] }}.{{ film.premiere[5:7] }}.{{ film.premiere[0:4] }}</div>
+        {% endif %}
+      </div>
+
+      {% if film.status == 'soon' %}
+      <h3 data-i18n="film_premiere_in">{{ t.film_premiere_in }}</h3>
+      <div class="countdown" data-countdown="{{ film.premiere }}:00+04:00"></div>
+      {% endif %}
+
+      <h3 data-i18n="film_about">{{ t.film_about }}</h3>
+      <p>{{ loc(film, 'description') }}</p>
+
+      <h3 data-i18n="film_trailer">{{ t.film_trailer }}</h3>
+      <div class="trailer">
+        {% if film.trailer %}
+        <iframe src="https://www.youtube-nocookie.com/embed/{{ film.trailer }}" title="Trailer" allowfullscreen></iframe>
+        {% else %}
+        <span data-i18n="film_trailer_soon">🎬 {{ t.film_trailer_soon }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if film.status == 'now' %}
+  <!-- SEANS SEÇİMİ: saat düyməsinə basanda oturacaq səhifəsi açılır -->
+  <form class="session-form form-card" method="get" action="{{ url_for('seats', film_id=film_id) }}" style="max-width: 100%">
+    <h2 data-i18n="film_sessions">{{ t.film_sessions }}</h2>
+    <p data-i18n="film_sessions_hint">{{ t.film_sessions_hint }}</p>
+
+    <div class="row">
+      <label><span data-i18n="filter_cinema">{{ t.filter_cinema }}</span>
+        <select name="cinema">
+          {% for c in cinemas %}
+          <option {{ 'selected' if request.args.get('cinema') == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label><span data-i18n="filter_date">{{ t.filter_date }}</span>
+        <select name="date">
+          {% for d in dates %}
+          <option value="{{ d }}" {{ 'selected' if request.args.get('date') == d }}>{{ d[8:10] }}.{{ d[5:7] }}.{{ d[0:4] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <div class="times">
+      {% for time in times %}
+      <button class="btn" type="submit" name="time" value="{{ time }}">{{ time }}</button>
+      {% endfor %}
+    </div>
+  </form>
+  {% endif %}
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+</html>

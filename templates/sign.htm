@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Park Cinema | {{ t.nav_login_short }}</title>
+<style>
+.lang-switcher { position: relative; font-family: inherit; }
+.lang-current { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px; }
+.lang-current img, .lang-menu img { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.chevron { transition: transform 0.2s ease; }
+.lang-switcher.open .chevron { transform: rotate(180deg); }
+.lang-menu { position: absolute; top: calc(100% + 10px); right: 0; min-width: 145px; margin: 0; padding: 8px; list-style: none; background: #dcdcdc; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.18s ease; z-index: 200; }
+.lang-switcher.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.lang-menu a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; color: #111; text-decoration: none; font-size: 15px; font-weight: 600; }
+.lang-menu a:hover { background: rgba(0,0,0,0.08); }
+</style>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101010;
+    color: white;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+header {
+    height: 85px;
+    background: #080808;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8%;
+    border-bottom: 1px solid #292929;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #e50924;
+}
+
+.logo span {
+    color: white;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: white;
+    font-size: 15px;
+    transition: .3s;
+}
+
+nav a:hover {
+    color: #e50924;
+}
+
+/* LOGIN */
+
+.main {
+    min-height: calc(100vh - 170px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 15px;
+}
+
+.login-box {
+    width: 430px;
+    max-width: 100%;
+    background: #1b1b1b;
+    padding: 40px;
+    border-radius: 14px;
+    border: 1px solid #333;
+    box-shadow: 0 15px 50px #0008;
+}
+
+.login-box h1 {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #999;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+/* TABS */
+
+.tabs {
+    display: flex;
+    background: #101010;
+    border-radius: 8px;
+    padding: 5px;
+    margin-bottom: 28px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 6px;
+}
+
+.tabs button.active {
+    background: #e50924;
+    color: white;
+}
+
+/* INPUTS */
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px;
+    background: #101010;
+    border: 1px solid #444;
+    border-radius: 7px;
+    color: white;
+    outline: none;
+    font-size: 15px;
+    transition: .3s;
+}
+
+.input-group input:focus {
+    border-color: #e50924;
+}
+
+.password-area {
+    position: relative;
+}
+
+.password-area input {
+    padding-right: 65px;
+}
+
+.show-pass {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 25px;
+    color: #aaa;
+}
+
+.options a {
+    color: #e50924;
+    text-decoration: none;
+}
+
+.remember {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+/* BUTTON */
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: #e50924;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-btn:hover {
+    background: #b90019;
+    transform: translateY(-2px);
+}
+
+.message {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message.error {
+    color: #ff5252;
+}
+
+.message.success {
+    color: #39d98a;
+}
+
+.message.info,
+.message.warning {
+    color: #f5c451;
+}
+
+.hidden {
+    display: none;
+}
+
+/* FOOTER */
+
+footer {
+    height: 85px;
+    background: #080808;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    font-size: 13px;
+    border-top: 1px solid #292929;
+}
+
+@media(max-width: 650px) {
+    header {
+        padding: 0 5%;
+        height: 70px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .login-box {
+        padding: 27px 20px;
+    }
+
+    .login-box h1 {
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="{{ url_for('index') }}" style="text-decoration:none">PARK <span>CINEMA</span></a>
+
+    <nav>
+        <a href="{{ url_for('index') }}" data-i18n="nav_home">{{ t.nav_home }}</a>
+        <a href="{{ url_for('cinemas') }}" data-i18n="nav_cinemas">{{ t.nav_cinemas }}</a>
+        <a href="{{ url_for('promotions') }}" data-i18n="nav_promotions">{{ t.nav_promotions }}</a>
+        <a href="{{ url_for('faq') }}" data-i18n="nav_faq">{{ t.nav_faq }}</a>
+        <a href="{{ url_for('contact') }}" data-i18n="nav_contact">{{ t.nav_contact }}</a>
+        <a href="{{ url_for('guide') }}" data-i18n="nav_guide">{{ t.nav_guide }}</a>
+        {% if user %}
+        <a href="{{ url_for('my_tickets') }}" data-i18n="nav_tickets">{{ t.nav_tickets }}</a>
+        {% if is_admin %}
+        <a style="color: #e51b35" href="{{ url_for('admin') }}" data-i18n="nav_admin">{{ t.nav_admin }}</a>
+        {% endif %}
+        {% endif %}
+    </nav>
+
+    <div class="lang-switcher" id="langSwitcher">
+      <button class="lang-current" type="button" aria-haspopup="true" aria-expanded="false">
+        <img id="currentFlag" src="{{ lang_flag }}" alt="{{ lang_label }}">
+        <span id="currentLabel">{{ lang_label }}</span>
+        <svg class="chevron" viewBox="0 0 12 8" width="12" height="8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang-menu">
+        <li><a href="{{ url_for('set_language', lang='az') }}" data-lang="az"><img src="{{ flag_urls['az'] }}" alt="AZE"><span>AZE</span></a></li>
+        <li><a href="{{ url_for('set_language', lang='en') }}" data-lang="en"><img src="{{ flag_urls['en'] }}" alt="EN"><span>EN</span></a></li>
+        <li><a href="{{ url_for('set_language', lang='ru') }}" data-lang="ru"><img src="{{ flag_urls['ru'] }}" alt="RU"><span>RU</span></a></li>
+      </ul>
+    </div>
+</header>
+
+<main class="main">
+
+<div class="login-box">
+
+    {% set titles = {
+        'login': ('sign_welcome', 'sign_sub'),
+        'register': ('sign_title_register', 'sign_sub_register'),
+        'forgot': ('sign_title_forgot', 'sign_sub_forgot'),
+    } %}
+    {% set title_key, sub_key = titles[active_tab] %}
+
+    <h1 id="formTitle" data-i18n="{{ title_key }}">{{ t[title_key] }}</h1>
+
+    <p class="subtitle" id="formSubtitle" data-i18n="{{ sub_key }}">{{ t[sub_key] }}</p>
+
+    <div class="tabs">
+        <button type="button" id="loginTab" class="{{ 'active' if active_tab == 'login' }}"
+        onclick="changeForm('login')" data-i18n="sign_tab_login">{{ t.sign_tab_login }}</button>
+
+        <button type="button" id="registerTab" class="{{ 'active' if active_tab == 'register' }}"
+        onclick="changeForm('register')" data-i18n="sign_tab_register">{{ t.sign_tab_register }}</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+
+    <form id="loginForm" method="post" action="{{ url_for('sign') }}"
+          class="{{ 'hidden' if active_tab != 'login' }}">
+
+        <div class="input-group">
+            <label for="loginId" data-i18n="sign_login_id">{{ t.sign_login_id }}</label>
+            <input type="text" id="loginId" name="login_id"
+            placeholder="+994 50 123 45 67"
+            autocomplete="username" required>
+        </div>
+
+        <div class="input-group">
+            <label for="loginPassword" data-i18n="sign_password">{{ t.sign_password }}</label>
+
+            <div class="password-area">
+                <input type="password" id="loginPassword" name="password"
+                placeholder="••••••••"
+                autocomplete="current-password" required>
+
+                <button type="button" class="show-pass"
+                onclick="togglePassword('loginPassword',this)" data-i18n="sign_show">{{ t.sign_show }}</button>
+            </div>
+        </div>
+
+        <div class="options">
+            <label class="remember">
+                <input type="checkbox" id="remember" name="remember" value="1">
+                <span data-i18n="sign_remember">{{ t.sign_remember }}</span>
+            </label>
+
+            <a href="#" onclick="changeForm('forgot');return false" data-i18n="sign_forgot">{{ t.sign_forgot }}</a>
+        </div>
+
+        <button class="submit-btn" type="submit" data-i18n="sign_btn_login">{{ t.sign_btn_login }}</button>
+
+    </form>
+
+    <!-- REGISTER FORM -->
+
+    <form id="registerForm" method="post" action="{{ url_for('register') }}"
+          class="{{ 'hidden' if active_tab != 'register' }}">
+
+        <div class="input-group">
+            <label for="regName" data-i18n="sign_name">{{ t.sign_name }}</label>
+            <input type="text" id="regName" name="full_name"
+            autocomplete="name" maxlength="80" required>
+        </div>
+
+        <div class="input-group">
+            <label for="regPhone" data-i18n="sign_phone">{{ t.sign_phone }}</label>
+            <input type="tel" id="regPhone" name="phone"
+            placeholder="+994 50 123 45 67" autocomplete="tel" required>
+        </div>
+
+        <div class="input-group">
+            <label for="regEmail" data-i18n="sign_email">{{ t.sign_email }}</label>
+            <input type="email" id="regEmail" name="email"
+            placeholder="example@gmail.com" autocomplete="email" required>
+        </div>
+
+        <div class="input-group">
+            <label for="regPassword" data-i18n="sign_password">{{ t.sign_password }}</label>
+            <div class="password-area">
+                <input type="password" id="regPassword" name="password"
+                minlength="6" placeholder="••••••••"
+                autocomplete="new-password" required>
+
+                <button type="button" class="show-pass"
+                onclick="togglePassword('regPassword',this)" data-i18n="sign_show">{{ t.sign_show }}</button>
+            </div>
+        </div>
+
+        <button class="submit-btn" type="submit" data-i18n="sign_btn_register">{{ t.sign_btn_register }}</button>
+
+    </form>
+
+    <!-- FORGOT PASSWORD -->
+
+    <form id="forgotForm" method="post" action="{{ url_for('forgot') }}"
+          class="{{ 'hidden' if active_tab != 'forgot' }}">
+
+        <div class="input-group">
+            <label for="forgotEmail" data-i18n="sign_email">{{ t.sign_email }}</label>
+            <input type="email" id="forgotEmail" name="email"
+            placeholder="example@gmail.com" autocomplete="email" required>
+        </div>
+
+        <button class="submit-btn" type="submit" data-i18n="sign_btn_recover">{{ t.sign_btn_recover }}</button>
+
+        <p style="text-align:center;margin-top:20px">
+            <a href="#" onclick="changeForm('login');return false"
+            style="color:#e50924;text-decoration:none" data-i18n="sign_back_login">{{ t.sign_back_login }}</a>
+        </p>
+
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    <div id="message" class="message" role="status">
+        {% for category, text in messages %}
+        <p class="message {{ 'error' if category == 'danger' else category }}">{{ text }}</p>
+        {% endfor %}
+    </div>
+    {% endwith %}
+
+</div>
+
+</main>
+
+<footer data-i18n="footer_rights">{{ t.footer_rights }}</footer>
+
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+
+<script>
+// FORMLAR ARASINDA KEÇİD
+
+const FORM_TEXT = {
+    login:    ['sign_welcome',        'sign_sub'],
+    register: ['sign_title_register', 'sign_sub_register'],
+    forgot:   ['sign_title_forgot',   'sign_sub_forgot'],
+};
+
+function setI18n(el, key) {
+    el.dataset.i18n = key;
+    if (currentStrings[key] !== undefined) el.textContent = currentStrings[key];
+}
+
+function changeForm(type) {
+    ['login', 'register', 'forgot'].forEach(name => {
+        document.getElementById(name + 'Form').classList.toggle('hidden', name !== type);
+    });
+
+    document.getElementById('message').innerHTML = '';
+    document.getElementById('loginTab').classList.toggle('active', type === 'login');
+    document.getElementById('registerTab').classList.toggle('active', type === 'register');
+
+    const [titleKey, subKey] = FORM_TEXT[type];
+    setI18n(document.getElementById('formTitle'), titleKey);
+    setI18n(document.getElementById('formSubtitle'), subKey);
+}
+
+// ŞİFRƏNİ GÖSTƏR / GİZLƏT
+
+function togglePassword(id, button) {
+    const input = document.getElementById(id);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    setI18n(button, show ? 'sign_hide' : 'sign_show');
+}
+</script>
+
+</body>
+</html>

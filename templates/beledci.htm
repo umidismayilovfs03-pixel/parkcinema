@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ t.nav_guide }} | Park Cinema</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+<style>
+/* BƏLƏDÇİ SƏHİFƏSİ */
+.guide {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 100px;
+  background: var(--card);
+  border: 1px solid #292930;
+  border-radius: 10px;
+  padding: 18px;
+  font-size: 14px;
+}
+.toc b {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--red);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.toc b:first-child {
+  margin-top: 0;
+}
+.toc a {
+  display: block;
+  padding: 4px 0;
+  color: var(--muted);
+}
+.toc a:hover {
+  color: white;
+}
+.guide-content h2 {
+  font-size: 30px;
+  margin: 10px 0 5px;
+}
+.guide-content h2.part {
+  margin-top: 50px;
+  padding-top: 25px;
+  border-top: 1px solid #292930;
+}
+.guide-content details {
+  scroll-margin-top: 100px;
+}
+.guide-content summary {
+  font-size: 18px;
+}
+.guide-content details p,
+.guide-content details li {
+  color: #d0d0d8;
+  margin-top: 10px;
+}
+.guide-content ol,
+.guide-content ul {
+  padding-left: 22px;
+}
+.guide-content code {
+  background: #24242b;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #ffb3bd;
+}
+.guide-content pre {
+  background: #0c0c10;
+  border: 1px solid #292930;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.guide-content pre code {
+  background: none;
+  padding: 0;
+  color: #e6e6ee;
+}
+.tip {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-left: 4px solid var(--red);
+  background: #22161a;
+  border-radius: 6px;
+}
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.flow div {
+  background: #24242b;
+  border: 1px solid #393942;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  text-align: center;
+}
+.flow span {
+  color: var(--red);
+  font-weight: bold;
+}
+.files td,
+.files th {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #292930;
+  font-size: 14px;
+}
+.files {
+  border-collapse: collapse;
+  margin-top: 12px;
+  width: 100%;
+}
+.quiz li {
+  margin-bottom: 8px;
+}
+@media (max-width: 850px) {
+  .guide {
+    grid-template-columns: 1fr;
+  }
+  .toc {
+    position: static;
+  }
+}
+</style>
+</head>
+<body>
+{% include '_header.html' %}
+
+<main class="page">
+  <p class="red">PARK CINEMA • BƏLƏDÇİ</p>
+  <h1>Bələdçi</h1>
+  <p>Bu səhifədə iki şey var: <b>saytdan necə istifadə etmək</b> və <b>sayt içəridən necə işləyir</b>.
+     Hər başlığa kliklə, açılsın.</p>
+  {% if lang != 'az' %}
+  <p class="tip">This guide is available in Azerbaijani only. · Это руководство доступно только на азербайджанском языке.</p>
+  {% endif %}
+
+  <div class="guide" style="margin-top: 30px">
+
+    <!-- MÜNDƏRİCAT -->
+    <aside class="toc" aria-label="Mündəricat">
+      <b>1. İSTİFADƏ QAYDASI</b>
+      <a href="#u-lang">Dili dəyişmək</a>
+      <a href="#u-account">Qeydiyyat və giriş</a>
+      <a href="#u-ticket">Bilet almaq</a>
+      <a href="#u-mytickets">Biletlərim</a>
+      <a href="#u-other">Aksiyalar və əlaqə</a>
+      <b>2. NECƏ İŞLƏYİR</b>
+      <a href="#h-structure">Saytın quruluşu</a>
+      <a href="#h-route">Route nədir?</a>
+      <a href="#h-template">Şablonlar</a>
+      <a href="#h-lang">3 dil necə işləyir?</a>
+      <a href="#h-db">Verilənlər bazası</a>
+      <a href="#h-hash">Şifrə niyə hash edilir?</a>
+      <a href="#h-session">Sayt məni necə tanıyır?</a>
+      <a href="#h-check">Formların yoxlanması</a>
+      <a href="#h-seats">Oturacaq seçimi</a>
+      <a href="#h-countdown">Geri sayım</a>
+      <a href="#h-mobile">Mobil menyu</a>
+      <a href="#h-admin">Admin paneli</a>
+      <b>3. ƏLAVƏ</b>
+      <a href="#x-words">Lüğət</a>
+      <a href="#x-quiz">Özünü yoxla</a>
+    </aside>
+
+    <div class="guide-content">
+
+      <!-- ========== 1. İSTİFADƏ QAYDASI ========== -->
+      <h2>1. İstifadə qaydası</h2>
+      <p>Saytdan istifadə edən adam üçün addım-addım təlimat.</p>
+
+      <details id="u-lang" open>
+        <summary>🌐 Dili dəyişmək</summary>
+        <ol>
+          <li>Yuxarıda sağda bayrağa kliklə.</li>
+          <li>Açılan siyahıdan <b>AZE</b>, <b>EN</b> və ya <b>RU</b> seç.</li>
+          <li>Səhifə yenilənmədən bütün yazılar seçdiyin dilə keçir. Başqa səhifəyə keçəndə də sayt dili yadda saxlayır.</li>
+        </ol>
+      </details>
+
+      <details id="u-account">
+        <summary>👤 Qeydiyyat və giriş</summary>
+        <ol>
+          <li>Yuxarıda <b>Daxil ol</b> düyməsinə bas.</li>
+          <li>Hesabın yoxdursa, <b>Qeydiyyat</b> tabını seç. Ad-soyad, telefon, e-mail və ən azı 6 simvolluq şifrə yaz.</li>
+          <li>Qeydiyyatdan sonra <b>Giriş</b> tabında telefon nömrəni <i>və ya</i> e-mailini və şifrəni yaz.</li>
+          <li>"Məni xatırla" seçsən, sayt səni 30 gün yadda saxlayır.</li>
+          <li>Giriş edəndən sonra yuxarıda adın və <b>Çıxış</b> düyməsi görünür.</li>
+        </ol>
+        <p class="tip">Telefonu istədiyin kimi yaza bilərsən: <code>050 123 45 67</code>, <code>+994501234567</code> və ya <code>501234567</code> — sayt hamısını eyni nömrə kimi başa düşür.</p>
+      </details>
+
+      <details id="u-ticket">
+        <summary>🎟 Bilet almaq</summary>
+        <ol>
+          <li>Ana səhifədə filmin altındakı <b>Seansları seç</b> düyməsinə bas.</li>
+          <li>Film səhifəsində aşağıda <b>kinoteatrı</b> və <b>tarixi</b> seç.</li>
+          <li>Seansın <b>saatına</b> kliklə — zalın sxemi açılır.</li>
+          <li>Boş yerlərə kliklə. Seçilən yer qırmızı olur. Yenə kliksən, seçim ləğv olunur.</li>
+          <li>Sağda seçdiyin yerlər və <b>cəmi qiymət</b> görünür.</li>
+          <li><b>Sifariş et</b> düyməsinə bas. (Giriş etməmisənsə, əvvəlcə daxil olmalısan.)</li>
+        </ol>
+        <p class="tip">Standart yer 8 AZN, H sırası (sarı yerlər) VIP-dir — 12 AZN. Boz yerləri başqası artıq alıb.</p>
+        <p>"Tezliklə" filmlərinə hələ bilet satılmır — onların səhifəsində premyeraya qalan vaxt göstərilir.</p>
+      </details>
+
+      <details id="u-mytickets">
+        <summary>📋 Biletlərim</summary>
+        <p>Giriş edəndən sonra menyuda <b>Biletlərim</b> görünür. Orada aldığın bütün biletlər var:
+           film, kinoteatr, tarix, saat, yerlər və qiymət.</p>
+      </details>
+
+      <details id="u-other">
+        <summary>🎁 Aksiyalar və əlaqə</summary>
+        <p><b>Aksiyalar</b> səhifəsində endirimlər və xüsusi təkliflər var.</p>
+        <p><b>Əlaqə</b> səhifəsində kinoteatrların ünvanı, telefonu var. Ən aşağıda <b>"Bizə yazın"</b> formu ilə mesaj göndərə bilərsən.</p>
+      </details>
+
+      <!-- ========== 2. NECƏ İŞLƏYİR ========== -->
+      <h2 class="part">2. Sayt necə işləyir?</h2>
+      <p>Saytın "içəri" hissəsi — kod necə qurulub və hər şey niyə belə işləyir.</p>
+
+      <details id="h-structure">
+        <summary>🏗 Saytın quruluşu</summary>
+        <p>Sayt iki hissədən ibarətdir:</p>
+        <ul>
+          <li><b>Server (backend)</b> — Python dilində, <b>Flask</b> kitabxanası ilə yazılıb. Səhifələri hazırlayır, məlumatları bazada saxlayır.</li>
+          <li><b>Brauzer (frontend)</b> — HTML (quruluş), CSS (dizayn) və JavaScript (düymələr, animasiya).</li>
+        </ul>
+        <p>Sən linkə klikləyəndə belə olur:</p>
+        <div class="flow">
+          <div>👆 Linkə klik</div><span>→</span>
+          <div>Brauzer serverə<br>sorğu göndərir</div><span>→</span>
+          <div>Flask lazım olan<br>funksiyanı tapır</div><span>→</span>
+          <div>Şablon + məlumat<br>= HTML</div><span>→</span>
+          <div>Brauzer səhifəni<br>göstərir</div>
+        </div>
+        <table class="files">
+          <tr><th>Fayl / qovluq</th><th>Nə üçündür</th></tr>
+          <tr><td><code>app.py</code></td><td>Serverin bütün kodu: səhifələr, tərcümələr, giriş, sifariş</td></tr>
+          <tr><td><code>templates/</code></td><td>HTML səhifələri (şablonlar)</td></tr>
+          <tr><td><code>static/</code></td><td>CSS, JavaScript, şəkillər, musiqi</td></tr>
+          <tr><td><code>database.db</code></td><td>İstifadəçilər, biletlər, mesajlar saxlanılan baza</td></tr>
+          <tr><td><code>requirements.txt</code></td><td>Lazım olan Python kitabxanalarının siyahısı</td></tr>
+        </table>
+      </details>
+
+      <details id="h-route">
+        <summary>🛣 Route nədir?</summary>
+        <p><b>Route</b> — ünvan ilə funksiyanın əlaqəsidir. Brauzer <code>/faq</code> ünvanını istəyəndə Flask
+           <code>@app.route('/faq')</code> yazılmış funksiyanı işə salır:</p>
+<pre><code>@app.route('/faq')
+def faq():
+    return render_template('FAQ.htm')</code></pre>
+        <p>Bəzi ünvanların içində dəyişən olur. Məsələn <code>/film/3</code> — burada <code>3</code> filmin nömrəsidir:</p>
+<pre><code>@app.route('/film/&lt;int:film_id&gt;')
+def film(film_id):
+    ...</code></pre>
+        <p class="tip"><b>GET</b> — səhifəni açmaq (oxumaq). <b>POST</b> — formu göndərmək (məlumat yazmaq).
+           Qeydiyyat, giriş, sifariş və əlaqə formları POST ilə göndərilir.</p>
+      </details>
+
+      <details id="h-template">
+        <summary>🧩 Şablonlar: <code>{% raw %}{{ }}{% endraw %}</code> və <code>{% raw %}{% %}{% endraw %}</code></summary>
+        <p>HTML faylları adi HTML deyil, <b>şablondur</b> (Jinja). Server onları doldurub göndərir.</p>
+        <ul>
+          <li><code>{% raw %}{{ ... }}{% endraw %}</code> — dəyəri yaz. Məsələn <code>{% raw %}{{ user }}{% endraw %}</code> istifadəçinin adını yazır.</li>
+          <li><code>{% raw %}{% if %}{% endraw %}</code> — şərt. Giriş edibsə bir şey göstər, etməyibsə başqa şey.</li>
+          <li><code>{% raw %}{% for %}{% endraw %}</code> — dövr. Zaldakı 96 yeri tək-tək yazmaq əvəzinə dövrlə yaradırıq.</li>
+          <li><code>{% raw %}{% include %}{% endraw %}</code> — başqa faylı içinə qoy. Header bir dəfə yazılıb, yeni səhifələrə include olunur.</li>
+        </ul>
+<pre><code>{% raw %}{% if user %}
+  &lt;a href="/logout"&gt;{{ user }} · Çıxış&lt;/a&gt;
+{% else %}
+  &lt;a href="/sign"&gt;Daxil ol&lt;/a&gt;
+{% endif %}{% endraw %}</code></pre>
+      </details>
+
+      <details id="h-lang">
+        <summary>🌍 3 dil necə işləyir?</summary>
+        <p>Bütün yazılar <code>app.py</code>-də <code>TRANSLATIONS</code> adlı lüğətdədir. Hər yazının bir <b>açarı</b> var:</p>
+<pre><code>TRANSLATIONS = {
+    'az': {'nav_home': 'Ana səhifə', ...},
+    'en': {'nav_home': 'Home', ...},
+    'ru': {'nav_home': 'Главная', ...},
+}</code></pre>
+        <p>HTML-də yazının özü yox, açarı istifadə olunur:</p>
+<pre><code>{% raw %}&lt;a href="/" data-i18n="nav_home"&gt;{{ t.nav_home }}&lt;/a&gt;{% endraw %}</code></pre>
+        <ol>
+          <li><code>{% raw %}{{ t.nav_home }}{% endraw %}</code> — səhifə açılanda server düzgün dildə yazını qoyur.</li>
+          <li><code>data-i18n="nav_home"</code> — bayrağa klikləyəndə JavaScript serverdən yeni dilin yazılarını alır
+              (<code>fetch('/api/translations/en')</code>) və bu atributu olan bütün elementlərin mətnini dəyişir. Səhifə yenilənmir.</li>
+          <li>Seçilən dil <b>sessiyada</b> saxlanılır, ona görə başqa səhifədə də eyni dil qalır.</li>
+        </ol>
+        <p><b>Bazadakı mətnlər</b> (filmlər, FAQ, aksiyalar) isə <code>TRANSLATIONS</code>-da deyil. Onların hər dil üçün ayrı sütunu var:
+           <code>title_az</code>, <code>title_en</code>, <code>title_ru</code>. Şablonda <code>loc()</code> funksiyası düzgün dili seçir:</p>
+<pre><code>{% raw %}&lt;h3&gt;{{ loc(film, 'title') }}&lt;/h3&gt;{% endraw %}
+
+def loc(row, field):
+    lang = current_lang()
+    return row[f'{field}_{lang}'] or row[f'{field}_az']   # tərcümə yoxdursa — AZ</code></pre>
+        <p>Belə səhifələrdə bayrağa klikləyəndə səhifə yenilənir, çünki bu mətnləri server tərcümə edir.</p>
+      </details>
+
+      <details id="h-db">
+        <summary>🗄 Verilənlər bazası</summary>
+        <p>Məlumatlar <b>SQLite</b> bazasında (<code>database.db</code>) cədvəllər şəklində saxlanılır — Excel cədvəlinə oxşayır:</p>
+        <table class="files">
+          <tr><th>Cədvəl</th><th>Nə saxlayır</th></tr>
+          <tr><td><code>users</code></td><td>İstifadəçilər: ad, telefon, e-mail, şifrənin hash-i</td></tr>
+          <tr><td><code>orders</code></td><td>Biletlər: kim aldı, hansı film, kinoteatr, tarix, saat, yerlər, qiymət</td></tr>
+          <tr><td><code>messages</code></td><td>Əlaqə formundan gələn mesajlar</td></tr>
+          <tr><td><code>films</code></td><td>Filmlər: ad, təsvir (3 dildə), status, poster, premyera</td></tr>
+          <tr><td><code>cinemas</code></td><td>Kinoteatrlar: ad, ünvan, telefon, iş saatı, xəritə</td></tr>
+          <tr><td><code>promotions</code></td><td>Aksiyalar</td></tr>
+          <tr><td><code>faqs</code></td><td>FAQ sualları və cavabları</td></tr>
+        </table>
+        <p>Bazaya <b>SQL</b> dili ilə müraciət olunur:</p>
+<pre><code>conn.execute('SELECT * FROM users WHERE email = ?', (email,))</code></pre>
+        <p class="tip"><b>Niyə <code>?</code> işarəsi?</b> İstifadəçinin yazdığını birbaşa SQL-ə yapışdırsaq, pis niyyətli adam
+           e-mail yerinə SQL kodu yaza və bazanı sındıra bilər (buna <b>SQL injection</b> deyilir).
+           <code>?</code> ilə yazanda baza dəyəri həmişə sadə mətn kimi qəbul edir.</p>
+      </details>
+
+      <details id="h-hash">
+        <summary>🔒 Şifrə niyə hash edilir?</summary>
+        <p>Şifrəni bazada olduğu kimi saxlamaq təhlükəlidir: baza oğurlansa, hamının şifrəsi görünər.
+           Ona görə şifrə <b>hash</b> edilir — xüsusi riyazi funksiya onu tanınmaz simvollara çevirir:</p>
+<pre><code>secret1  →  scrypt:32768:8:1$Xk2...$9f3a7c...</code></pre>
+        <ul>
+          <li>Hash-dən geriyə, şifrəni tapmaq praktik olaraq mümkün deyil.</li>
+          <li>Giriş edəndə yazdığın şifrə yenidən hash edilir və bazadakı ilə müqayisə olunur.</li>
+          <li>Hər hash-ə təsadüfi "duz" (salt) əlavə olunur — eyni şifrəsi olan iki adamın hash-i fərqli olur.</li>
+        </ul>
+<pre><code>from werkzeug.security import generate_password_hash, check_password_hash
+
+hashed = generate_password_hash(password)          # qeydiyyatda
+check_password_hash(user['password'], password)    # girişdə: True / False</code></pre>
+        <p class="tip">Bənzətmə: hash qiymə maşını kimidir. Ətdən qiymə etmək asandır, qiymədən ətin əvvəlki parçasını düzəltmək olmur.</p>
+      </details>
+
+      <details id="h-session">
+        <summary>🍪 Sayt məni necə tanıyır? (sessiya)</summary>
+        <p>Giriş edəndən sonra server brauzerə kiçik bir <b>cookie</b> göndərir. Sonrakı hər klikdə brauzer onu geri göndərir
+           və server bilir ki, bu sənsən. Flask bunu <code>session</code> lüğəti ilə edir:</p>
+<pre><code>session['user_id'] = user['id']        # giriş
+session.pop('user_id', None)            # çıxış
+if 'user_id' not in session: ...        # giriş edilibmi?</code></pre>
+        <p>Cookie-ni heç kim saxtalaşdıra bilməsin deyə Flask onu <b>gizli açarla</b> (<code>SECRET_KEY</code>) imzalayır.
+           Bu açar koda yazılmır, mühit dəyişənindən oxunur.</p>
+        <p><b>Flash mesajları</b> ("Xoş gəldiniz!", "Şifrə yanlışdır!") da sessiya ilə işləyir: server mesajı yadda saxlayır,
+           növbəti səhifədə bir dəfə göstərir və silir.</p>
+      </details>
+
+      <details id="h-check">
+        <summary>✅ Formların yoxlanması</summary>
+        <p>Yoxlama iki yerdə olur:</p>
+        <ul>
+          <li><b>Brauzerdə</b> — HTML atributları: <code>required</code> (boş qoymaq olmaz), <code>type="email"</code>, <code>minlength="6"</code>.</li>
+          <li><b>Serverdə</b> — mütləqdir, çünki brauzerdəki yoxlamanı keçmək asandır.</li>
+        </ul>
+        <p>Məsələn, telefon nömrəsi bir formata salınır ki, <code>050...</code> və <code>+994 50...</code> eyni adam sayılsın:</p>
+<pre><code>def normalize_phone(raw):
+    digits = re.sub(r'\D', '', raw)          # rəqəm olmayan hər şeyi sil
+    if len(digits) == 12 and digits.startswith('994'):
+        pass
+    elif len(digits) == 10 and digits.startswith('0'):
+        digits = '994' + digits[1:]          # 050... → 99450...
+    elif len(digits) == 9:
+        digits = '994' + digits
+    else:
+        return None                          # yanlış nömrə
+    return '+' + digits</code></pre>
+        <p>"Şifrəni unutdum" formunda hesabın olub-olmadığını demirik — yoxsa kənar adam e-mailləri yoxlayıb
+           kimin qeydiyyatda olduğunu öyrənə bilərdi.</p>
+      </details>
+
+      <details id="h-seats">
+        <summary>💺 Oturacaq seçimi necə işləyir?</summary>
+        <p><b>1. Zalın çəkilməsi (server).</b> 8 sıra (A–H) × 12 yer iki <code>for</code> dövrü ilə yaradılır.
+           Hər yer bir düymədir, öz adını və qiymətini <code>data-</code> atributlarında saxlayır:</p>
+<pre><code>{% raw %}{% for row in rows %}
+  {% for n in range(1, per_row + 1) %}
+    &lt;button class="seat" data-seat="{{ row ~ n }}" data-price="8"
+            onclick="toggleSeat(this)"&gt;{{ n }}&lt;/button&gt;
+  {% endfor %}
+{% endfor %}{% endraw %}</code></pre>
+        <p><b>2. Tutulmuş yerlər.</b> Server bazadan bu seansa satılmış yerləri tapır və o düymələrə <code>disabled</code> yazır —
+           onlara klikləmək olmur.</p>
+        <p><b>3. Kliklə seçmək (JavaScript).</b> <code>classList.toggle</code> sinfi əlavə edir, yenə klikləyəndə silir.
+           Sonra bütün seçilmiş yerlərin qiymətləri toplanır:</p>
+<pre><code>function toggleSeat(seat) {
+  seat.classList.toggle("selected");
+  updateSummary();
+}
+
+const total = chosen.reduce((sum, s) => sum + Number(s.dataset.price), 0);</code></pre>
+        <p><b>4. Sifariş.</b> Seçilmiş yerlər gizli <code>&lt;input type="hidden"&gt;</code>-ə yazılır (<code>A5,H1</code>) və form serverə göndərilir.</p>
+        <p><b>5. Serverdə yoxlama.</b> Server brauzerə inanmır və hər şeyi özü yoxlayır:</p>
+        <ul>
+          <li>Yer adları düzgündürmü? (<code>Z99</code> kimi yer yoxdur)</li>
+          <li>Bu yerləri bir saniyə əvvəl başqası almayıb ki?</li>
+          <li>Qiyməti <b>özü yenidən hesablayır</b> — brauzerdə qiyməti dəyişdirib 0 AZN-ə bilet almaq olmasın.</li>
+        </ul>
+      </details>
+
+      <details id="h-countdown">
+        <summary>⏳ Premyeraya geri sayım</summary>
+        <p>JavaScript-də iki tarixi çıxanda aradakı fərq <b>millisaniyə</b> ilə alınır. Sonra onu gün, saat, dəqiqə, saniyəyə bölürük:</p>
+<pre><code>const left = new Date("2026-12-19T20:00:00+04:00") - new Date();
+
+const days    = Math.floor(left / 86400000);        // 1000*60*60*24
+const hours   = Math.floor(left / 3600000) % 24;    // 1000*60*60
+const minutes = Math.floor(left / 60000) % 60;      // 1000*60
+const seconds = Math.floor(left / 1000) % 60;</code></pre>
+        <p><code>%</code> — bölmədən qalıq. Məsələn 50 saat = 2 gün və <code>50 % 24 = 2</code> saat.</p>
+        <p><code>setInterval(updateCountdowns, 1000)</code> funksiyanı hər saniyə yenidən işə salır — rəqəmlər canlı dəyişir.</p>
+      </details>
+
+      <details id="h-mobile">
+        <summary>📱 Mobil menyu</summary>
+        <p>CSS-də <b>media query</b> ekran kiçik olanda başqa qaydalar tətbiq edir. Telefonda menyu gizlənir, ☰ düyməsi görünür:</p>
+<pre><code>@media (max-width: 600px) {
+  .menu { display: block; }      /* ☰ görünsün */
+  nav   { display: none; }       /* menyu gizlənsin */
+  nav.open { display: flex; }    /* "open" sinfi varsa, açılsın */
+}</code></pre>
+        <p>☰-ə klikləyəndə JavaScript menyuya <code>open</code> sinfini əlavə edir və ya silir:</p>
+<pre><code>function toggleMenu() {
+  document.getElementById("nav").classList.toggle("open");
+}</code></pre>
+      </details>
+
+      <details id="h-admin">
+        <summary>🛠 Admin paneli</summary>
+        <p>Admin saytı idarə edən adamdır. Menyuda qırmızı <b>Admin</b> linki yalnız ona görünür. Panel 4 hissədən ibarətdir:</p>
+        <ul>
+          <li><b>Statistika</b> — ümumi gəlir, sifariş, istifadəçi və mesaj sayı, hər film üzrə satış zolağı.</li>
+          <li><b>Sifarişlər</b> — kim, hansı filmə, hansı yerləri alıb. <b>Ləğv et</b> düyməsi sifarişi silir və yerlər yenidən boş olur.</li>
+          <li><b>İstifadəçilər</b> — bütün hesablar. Başqasını admin etmək və ya adminlikdən çıxarmaq olar.</li>
+          <li><b>Mesajlar</b> — Əlaqə formundan gələn mesajlar.</li>
+          <li><b>Məzmun: Filmlər, Kinoteatrlar, Aksiyalar, FAQ</b> — əlavə et, redaktə et, sil. Hər mətn 3 dildə yazılır.</li>
+        </ul>
+        <p><b>Məzmun necə idarə olunur?</b> <code>app.py</code>-də <code>CONTENT</code> siyahısı hər bölmənin hansı sahələrdən ibarət olduğunu yazır.
+           Admin formu da, bazadakı cədvəl də bu siyahıdan <b>avtomatik</b> qurulur. Yəni filmə yeni sahə əlavə etmək üçün bir sətir kifayətdir:</p>
+<pre><code>'films': {
+    'fields': [
+        F('title', 'Filmin adı', 'i18n', required=True),   # 3 dildə mətn
+        F('status', 'Status', 'select', FILM_STATUS),       # seçim siyahısı
+        F('duration', 'Müddət (dəqiqə)', 'number'),          # rəqəm
+        ...
+    ],
+},</code></pre>
+        <p>Başlanğıc məzmun <code>seed.py</code> faylındadır: baza boş olanda (ilk dəfə) oradan yazılır.</p>
+        <p class="tip">Bilet satılmış filmi silmək olmur — yoxsa həmin biletlər "yetim" qalardı. Onun əvəzinə statusu <b>Gizli</b> edilir.
+           Şəkil yükləyəndə yalnız şəkil faylları (png, jpg, webp...) qəbul olunur və adı təhlükəsiz formaya salınır (<code>secure_filename</code>).</p>
+        <p><b>Admin kimdir?</b> <code>users</code> cədvəlində <code>is_admin</code> sütunu var: <code>1</code> — admin, <code>0</code> — adi istifadəçi.</p>
+        <p><b>Qoruma.</b> Linki gizlətmək kifayət deyil — adam ünvanı (<code>/admin</code>) əl ilə yaza bilər.
+           Ona görə hər admin səhifəsində <code>@admin_required</code> dekoratoru var. O, hər dəfə bazadan yoxlayır:</p>
+<pre><code>def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            return redirect(url_for('sign'))    # giriş etməyib
+        if not is_admin():
+            return redirect(url_for('index'))   # admin deyil
+        return f(*args, **kwargs)
+    return decorated_function</code></pre>
+        <p><b>İlk admini necə yaratmaq olar?</b> Saytda hələ admin yoxdursa, onu heç kim təyin edə bilməz.
+           Ona görə terminalda xüsusi əmr var:</p>
+<pre><code>python -m flask --app app make-admin example@gmail.com</code></pre>
+        <p class="tip">Silmə və dəyişmə düymələri <b>POST</b> formu ilə işləyir, adi link ilə yox. Səbəb: link (GET) təsadüfən açıla bilər —
+           məsələn brauzer onu əvvəlcədən yükləyə bilər. Məlumatı dəyişən hər şey POST olmalıdır.</p>
+      </details>
+
+      <!-- ========== 3. ƏLAVƏ ========== -->
+      <h2 class="part">3. Əlavə</h2>
+
+      <details id="x-words">
+        <summary>📖 Lüğət</summary>
+        <ul>
+          <li><b>Backend</b> — serverdə işləyən hissə (Python, Flask, baza).</li>
+          <li><b>Frontend</b> — brauzerdə görünən hissə (HTML, CSS, JavaScript).</li>
+          <li><b>Route</b> — ünvan və onu idarə edən funksiya.</li>
+          <li><b>Şablon (template)</b> — içində <code>{% raw %}{{ }}{% endraw %}</code> boşluqları olan HTML.</li>
+          <li><b>SQL</b> — bazadan məlumat oxumaq/yazmaq dili.</li>
+          <li><b>Hash</b> — geri qaytarıla bilməyən "barmaq izi".</li>
+          <li><b>Sessiya / cookie</b> — saytın səni klikdən-kliyə yadda saxlaması.</li>
+          <li><b>GET / POST</b> — səhifəni oxumaq / formu göndərmək.</li>
+          <li><b>fetch</b> — JavaScript-in səhifəni yeniləmədən serverdən məlumat alması.</li>
+          <li><b>Media query</b> — ekran ölçüsünə görə CSS qaydası.</li>
+        </ul>
+      </details>
+
+      <details id="x-quiz">
+        <summary>❓ Özünü yoxla</summary>
+        <p>Bu suallara öz sözlərinlə cavab verə bilirsənsə, sayt necə işlədiyini başa düşmüsən:</p>
+        <ol class="quiz">
+          <li><code>/film/2</code> ünvanını açanda <code>app.py</code>-də hansı funksiya işləyir və <code>2</code> rəqəmi hara gedir?</li>
+          <li><code>{% raw %}{{ t.nav_home }}{% endraw %}</code> ilə <code>data-i18n="nav_home"</code> arasında fərq nədir? Hər biri nə vaxt işləyir?</li>
+          <li>Şifrəni niyə bazada olduğu kimi saxlamırıq? Giriş zamanı şifrə necə yoxlanır?</li>
+          <li>SQL sorğusunda niyə dəyəri birbaşa yazmırıq, <code>?</code> istifadə edirik?</li>
+          <li>Qiymət brauzerdə hesablanırsa, niyə server onu yenidən hesablayır?</li>
+          <li>İki adam eyni anda eyni yeri almaq istəsə, nə baş verir?</li>
+          <li>Geri sayımda <code>% 24</code> nə üçündür?</li>
+          <li>Yeni bir dil (məsələn türk dili) əlavə etmək üçün hansı faylları dəyişmək lazımdır?</li>
+          <li>Telefonda ☰ düyməsinə basanda nə baş verir? (CSS + JavaScript)</li>
+          <li>Admin linkini gizlətmək niyə kifayət deyil? Sayt adi istifadəçini admin panelindən necə uzaq saxlayır?</li>
+          <li>Admin yeni film əlavə edəndə o, ana səhifədə necə görünür? (baza → route → <code>for</code> dövrü → HTML)</li>
+        </ol>
+      </details>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a class="logo" href="{{ url_for('index') }}">PARK <span>CINEMA</span></a>
+  <p data-i18n="footer_demo">{{ t.footer_demo }}</p>
+</footer>
+
+{% include '_flash.html' %}
+<script>window.I18N = {{ t|tojson }};</script>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+<script>
+// Mündəricatdan linkə klikləyəndə həmin bölməni aç
+function openFromHash() {
+  const target = document.querySelector(location.hash || "#none");
+  if (target && target.tagName === "DETAILS") {
+    target.open = true;
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+}
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
+</script>
+</body>
+</html>

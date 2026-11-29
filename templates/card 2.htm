@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card 2 | Park Cinema</title>
+    <style>
+#img{
+    height: 400px;
+}
+body{
+    text-align: center;
+    background-color: black;
+    font-family: Arial, sans-serif;
+}
+.back{
+    display: inline-block;
+    margin: 20px 0;
+    color: #e50924;
+    text-decoration: none;
+    font-weight: bold;
+}
+    </style>
+</head>
+<body>
+    <a class="back" href="{{ url_for('index') }}">← {{ t.nav_home }}</a>
+    <br>
+    <img id="img" src="{{ url_for('static', filename='media/25-sushi-roll-1550998482931.webp') }}" alt="Sushi Roll">
+    <br>
+    <audio controls>
+      <source src="{{ url_for('static', filename='media/Astro Bot Rescue Mission - Soundtrack - Cool Fin (Shark Boss) - By Kenneth M C Young.mp4') }}" type="audio/mp4">
+      Your browser does not support the audio element.
+    </audio>
+</body>
+</html>
